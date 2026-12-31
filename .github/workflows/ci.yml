@@ -33,8 +33,8 @@ jobs:
       - name: Install golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.13.1
-          install-mode: goinstall
+          version: v2.16.0
+          install-mode: binary
           install-only: true
 
       - name: Lint
