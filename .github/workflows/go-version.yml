@@ -1,0 +1,35 @@
+name: Check Go version
+
+on:
+  schedule:
+    - cron: "17 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare go.mod with the latest stable Go series
+        shell: python
+        run: |
+          import json
+          import re
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          def series(version):
+              major, minor = version.removeprefix("go").split(".")[:2]
+              return int(major), int(minor)
+
+          current = re.search(r"^go\s+(\S+)", Path("go.mod").read_text(), re.M)[1]
+          with urlopen("https://go.dev/dl/?mode=json", timeout=30) as response:
+              latest = max(series(r["version"]) for r in json.load(response) if r["stable"])
+
+          print(f"go.mod requires Go {current}. Latest stable series is Go {latest[0]}.{latest[1]}.")
+          if latest > series(current):
+              print("::error file=go.mod::Review the new Go release before raising the minimum version.")
+              raise SystemExit(1)
