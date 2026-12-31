@@ -216,7 +216,7 @@ for _, entityID := range em.QueryWith(highZoomFilter) {
 // 2. Multi-Component Query with Filter
 // Query entities with CameraComponent and Transform, filtering ONLY on CameraComponent
 // Pass 'nil' for the second filter to skip filtering on Transform
-for _, entityID := range em.QueryWith2(highZoomFilter, nil) {
+for _, entityID := range em.QueryWith2[CameraComponent, Transform](highZoomFilter, nil) {
     camera := em.MustGetComponent[CameraComponent](entityID)
     transform := em.MustGetComponent[Transform](entityID)
     // Process...
